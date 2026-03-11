@@ -1,0 +1,64 @@
+{% extends 'shop/base.html' %}
+{% load humanize %}
+
+{% block content %}
+<h1>Shopping Cart</h1>
+
+{% if flash_sale_active %}
+    <div class="alert alert-warning">
+        <i class="bi bi-lightning-charge-fill me-2"></i>
+        <strong>Flash Sale Active!</strong> All prices are 45% off today.
+    </div>
+{% endif %}
+
+{% if cart_items %}
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cart_items %}
+            <tr>
+                <td>
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.title }}" style="height: 50px; object-fit: cover;">
+                    <a href="{% url 'product_detail' pk=item.product.pk slug=item.product.title|slugify %}">{{ item.product.title }}</a>
+                </td>
+                <td>KSh {{ item.current_price|floatformat:0|intcomma }}</td>
+                <td>
+                    <form method="post" action="{% url 'update_cart_item' item.id %}">
+                        {% csrf_token %}
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" class="form-control" style="width: 80px;">
+                        <button type="submit" class="btn btn-sm btn-primary mt-1">Update</button>
+                    </form>
+                </td>
+                <td>KSh {{ item.total_price|floatformat:0|intcomma }}</td>
+                <td>
+                    <form method="post" action="{% url 'remove_from_cart' item.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                <td><strong>KSh {{ cart_total|floatformat:0|intcomma }}</strong></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+    <div class="text-end">
+        <a href="{% url 'checkout' %}" class="btn btn-success">Proceed to Checkout</a>
+    </div>
+{% else %}
+    <p>Your cart is empty. <a href="{% url 'home' %}">Continue shopping</a>.</p>
+{% endif %}
+{% endblock %}

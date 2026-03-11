@@ -1,0 +1,70 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card-header bg-primary text-white p-4" style="border: none;">
+                <h2 class="mb-0 fw-bold">Welcome Back</h2>
+                <p class="mb-0 opacity-75 mt-2">Sign in to your account</p>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Username field -->
+                    <div class="mb-4">
+                        <label for="id_username" class="form-label fw-semibold">
+                            <i class="bi bi-person-fill me-2 text-primary"></i>Username
+                        </label>
+                        <input type="text" name="username" 
+                               class="form-control form-control-lg rounded-4 {% if form.username.errors %}is-invalid{% endif %}" 
+                               id="id_username" placeholder="Enter your username" required>
+                        {% if form.username.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.username.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Password field -->
+                    <div class="mb-5">
+                        <label for="id_password" class="form-label fw-semibold">
+                            <i class="bi bi-lock-fill me-2 text-primary"></i>Password
+                        </label>
+                        <input type="password" name="password" 
+                               class="form-control form-control-lg rounded-4 {% if form.password.errors %}is-invalid{% endif %}" 
+                               id="id_password" placeholder="••••••••" required>
+                        {% if form.password.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.password.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Submit button - using Bootstrap primary class for guaranteed visibility -->
+                    <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </button>
+                </form>
+                
+                <hr class="my-4">
+                <p class="text-center text-muted mb-0">
+                    Don't have an account? 
+                    <a href="{% url 'register' %}" class="text-decoration-none fw-semibold" style="color: var(--primary, #0d6efd);">
+                        Create one <i class="bi bi-arrow-right-short"></i>
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

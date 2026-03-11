@@ -1,0 +1,111 @@
+{% extends 'shop/base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex align-items-center mb-5">
+        <i class="bi bi-truck fs-1 me-3" style="color: var(--primary);"></i>
+        <h1 class="display-6 fw-bold mb-0">Seller Orders</h1>
+    </div>
+
+    {% if orders %}
+        {% for order_data in orders %}
+            <div class="card border-0 shadow-lg rounded-4 mb-4">
+                <div class="card-header text-white py-3 px-4 rounded-top-4" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); border: none;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="bi bi-receipt me-2"></i>Order #{{ order_data.order.order_number }}
+                        </h5>
+                        <span class="badge bg-light text-dark rounded-pill px-3 py-2">
+                            {{ order_data.order.created_at|date:"M d, Y" }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Customer:</strong> {{ order_data.customer.username }}</p>
+                            <p class="mb-1"><strong>Email:</strong> {{ order_data.customer.email }}</p>
+                            <p class="mb-1"><strong>Phone:</strong> {{ order_data.order.shipping_address.phone_number|default:"N/A" }}</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <p class="mb-1"><strong>Order Status:</strong> 
+                                <span class="badge rounded-pill px-3 py-2 
+                                    {% if order_data.order.order_status == 'delivered' %}bg-success
+                                    {% elif order_data.order.order_status == 'cancelled' %}bg-danger
+                                    {% elif order_data.order.order_status == 'processing' %}bg-info text-dark
+                                    {% else %}bg-warning text-dark{% endif %}">
+                                    {{ order_data.order.get_order_status_display }}
+                                </span>
+                            </p>
+                            <p class="mb-1"><strong>Payment Status:</strong> 
+                                <span class="badge rounded-pill px-3 py-2 
+                                    {% if order_data.order.payment_status == 'paid' %}bg-success
+                                    {% elif order_data.order.payment_status == 'failed' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ order_data.order.get_payment_status_display }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-semibold mt-4 mb-3">Order Items</h6>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Price (each)</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order_data.items %}
+                                <tr>
+                                    <td>{{ item.product.title }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>KSh {{ item.price|floatformat:0|intcomma }}</td>
+                                    <td>KSh {{ item.get_total|floatformat:0|intcomma }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Subtotal</strong></td>
+                                    <td><strong>KSh {{ order_data.order.subtotal|floatformat:0|intcomma }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Delivery Fee</strong></td>
+                                    <td><strong>KSh {{ order_data.order.delivery_fee|floatformat:0|intcomma }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Total</strong></td>
+                                    <td><strong class="text-primary">KSh {{ order_data.order.total|floatformat:0|intcomma }}</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-3">No orders yet.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Hover effect for cards (optional) -->
+<style>
+    .card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 30px rgba(0,0,0,0.1) !important;
+    }
+</style>
+{% endblock %}

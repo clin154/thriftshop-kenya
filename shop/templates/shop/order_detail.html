@@ -1,0 +1,57 @@
+{% extends 'shop/base.html' %}
+{% load humanize %}
+
+{% block content %}
+<h1>Order {{ order.order_number }}</h1>
+<div class="row">
+    <div class="col-md-6">
+        <h3>Shipping Address</h3>
+        <p>{{ order.shipping_address.full_name }}</p>
+        <p>{{ order.shipping_address.phone_number }}</p>
+        <p>{{ order.shipping_address.address_line }}</p>
+        <p>{{ order.shipping_address.town }}, {{ order.shipping_address.county }}</p>
+    </div>
+    <div class="col-md-6">
+        <h3>Order Summary</h3>
+        <p>Order Status: {{ order.get_order_status_display }}</p>
+        <p>Payment Status: {{ order.get_payment_status_display }}</p>
+        <p>Payment Method: {{ order.payment.get_method_display }}</p>
+    </div>
+</div>
+
+<h3>Items</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in order.items.all %}
+        <tr>
+            <td>{{ item.product.title }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>KSh {{ item.price|floatformat:0|intcomma }}</td>
+            <td>KSh {{ item.get_total|floatformat:0|intcomma }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="3" class="text-end">Subtotal:</td>
+            <td>KSh {{ order.subtotal|floatformat:0|intcomma }}</td>
+        </tr>
+        <tr>
+            <td colspan="3" class="text-end">Delivery Fee:</td>
+            <td>KSh {{ order.delivery_fee|floatformat:0|intcomma }}</td>
+        </tr>
+        <tr>
+            <td colspan="3" class="text-end"><strong>Total:</strong></td>
+            <td><strong>KSh {{ order.total|floatformat:0|intcomma }}</strong></td>
+        </tr>
+    </tfoot>
+</table>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<h1>Payment</h1>
+<p>Order: {{ order.order_number }}</p>
+<p>Amount: KSh {{ payment.amount|floatformat:0|intcomma }}</p>
+<p>Payment Method: {{ payment.get_method_display }}</p>
+
+{% if payment.method == 'mpesa' %}
+    <div class="alert alert-info">
+        <p>Simulated M-Pesa payment:</p>
+        <p>On your phone, go to M-Pesa, enter Business No. 123456, Account No. {{ order.order_number }}, Amount {{ payment.amount|floatformat:0|intcomma }}</p>
+        <p>After payment, click the button below to confirm.</p>
+    </div>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-success">I have made the payment</button>
+    <a href="{% url 'order_detail' order.id %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

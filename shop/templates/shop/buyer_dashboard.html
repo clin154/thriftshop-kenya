@@ -1,0 +1,135 @@
+{% extends 'shop/base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Dashboard Header -->
+    <div class="d-flex align-items-center mb-5">
+        <i class="bi bi-grid-fill fs-1 me-3" style="color: var(--primary);"></i>
+        <h1 class="display-6 fw-bold mb-0">My Dashboard</h1>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="card border-0 shadow-lg rounded-4 mb-5">
+        <div class="card-header text-white py-3 px-4 rounded-top-4" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); border: none;">
+            <h3 class="mb-0 fw-semibold"><i class="bi bi-box-seam me-2"></i>Recent Orders</h3>
+        </div>
+        <div class="card-body p-4">
+            {% if orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order #</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td><span class="fw-semibold">{{ order.order_number }}</span></td>
+                                <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                <td>KSh {{ order.total|floatformat:0|intcomma }}</td>
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-2 
+                                        {% if order.order_status == 'delivered' %}bg-success
+                                        {% elif order.order_status == 'cancelled' %}bg-danger
+                                        {% else %}bg-warning text-dark{% endif %}">
+                                        {{ order.get_order_status_display }}
+                                    </span>
+                                </td>
+                                <td><a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline-primary rounded-pill"><i class="bi bi-eye-fill me-1"></i>View</a></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center py-4 text-muted">No recent orders.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if orders|length >= 5 %}
+                <div class="text-end mt-3">
+                    <a href="{% url 'order_history' %}" class="btn btn-link text-decoration-none fw-semibold" style="color: var(--primary);">View all orders <i class="bi bi-arrow-right-short"></i></a>
+                </div>
+                {% endif %}
+            {% else %}
+                <p class="text-center py-4 text-muted">You haven't placed any orders. <a href="{% url 'home' %}" class="text-decoration-none fw-semibold" style="color: var(--primary);">Start shopping</a>.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- My Reviews -->
+    <div class="card border-0 shadow-lg rounded-4 mb-5">
+        <div class="card-header text-white py-3 px-4 rounded-top-4" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); border: none;">
+            <h3 class="mb-0 fw-semibold"><i class="bi bi-star-fill me-2"></i>My Reviews</h3>
+        </div>
+        <div class="card-body p-4">
+            {% if reviews %}
+                <div class="row g-4">
+                    {% for review in reviews %}
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100 rounded-4">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="fw-semibold">{{ review.product.title }}</h5>
+                                    <span class="text-warning">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                        {% endfor %}
+                                    </span>
+                                </div>
+                                <p class="card-text text-muted">{{ review.comment|truncatewords:20 }}</p>
+                                {% if review.admin_remark %}
+                                    <div class="bg-light p-3 rounded-3 mt-2">
+                                        <strong class="text-primary">Admin response:</strong>
+                                        <p class="mb-1">{{ review.admin_remark }}</p>
+                                        <small class="text-muted">{{ review.remark_created_at|date:"F j, Y" }}</small>
+                                    </div>
+                                {% endif %}
+                                <small class="text-muted d-block mt-2">{{ review.created_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if reviews|length >= 5 %}
+                <div class="text-end mt-4">
+                    <a href="#" class="btn btn-link text-decoration-none fw-semibold" style="color: var(--primary);">All reviews <i class="bi bi-arrow-right-short"></i></a>
+                </div>
+                {% endif %}
+            {% else %}
+                <p class="text-center py-4 text-muted">You haven't written any reviews yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recommended For You -->
+    <div class="card border-0 shadow-lg rounded-4">
+        <div class="card-header text-white py-3 px-4 rounded-top-4" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); border: none;">
+            <h3 class="mb-0 fw-semibold"><i class="bi bi-hand-thumbs-up-fill me-2"></i>Recommended For You</h3>
+        </div>
+        <div class="card-body p-4">
+            {% if recommended %}
+                <div class="row g-4">
+                    {% for product in recommended %}
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card h-100 border-0 shadow-sm rounded-4">
+                            <img src="{{ product.image.url }}" class="card-img-top rounded-top-4" alt="{{ product.title }}" style="height: 180px; object-fit: cover;">
+                            <div class="card-body">
+                                <h6 class="card-title fw-semibold">{{ product.title|truncatechars:20 }}</h6>
+                                <p class="card-text fw-bold text-primary mb-2">KSh {{ product.discounted_price|floatformat:0|intcomma }}</p>
+                                <a href="{% url 'product_detail' product.pk product.title|slugify %}" class="btn btn-sm btn-outline-primary rounded-pill w-100">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-center py-4 text-muted">No recommendations available.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

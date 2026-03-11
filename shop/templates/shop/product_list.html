@@ -1,0 +1,36 @@
+{% extends 'shop/base.html' %}
+{% load humanize %}
+
+{% block content %}
+    <h1 class="mb-4">{{ category.name }}</h1>
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+        {% for product in products %}
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.title }}" style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.title }}</h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                {% if product.discount_percentage > 0 %}
+                                    <span class="text-decoration-line-through text-muted">KSh {{ product.price|floatformat:0|intcomma }}</span>
+                                    <span class="h5 text-danger">KSh {{ product.discounted_price|floatformat:0|intcomma }}</span>
+                                    <span class="badge bg-success">-{{ product.discount_percentage }}%</span>
+                                {% else %}
+                                    <span class="h5">KSh {{ product.price|floatformat:0|intcomma }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="{% url 'product_detail' pk=product.pk slug=product.title|slugify %}" class="btn btn-outline-primary w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p>No products in this category.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination (same as home) -->
+{% endblock %}

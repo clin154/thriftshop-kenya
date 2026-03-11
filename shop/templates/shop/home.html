@@ -1,0 +1,147 @@
+{% extends 'shop/base.html' %}
+{% load humanize %}
+
+{% block content %}
+<!-- Hero Section (improved spacing and button styling) -->
+<div class="hero-section text-center py-5 mb-4 rounded shadow-lg" 
+     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <h1 class="display-4 fw-bold">Welcome to ThriftShop-Kenya</h1>
+    <p class="lead fs-3">Quality thrift clothes and shoes from Kabarak, Nakuru – delivered across Kenya.</p>
+    <a href="#products" class="btn btn-light btn-lg rounded-pill px-5 py-3 mt-3">Shop Now</a>
+</div>
+
+<!-- Flash Sale Notification (Hot Poster) -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="p-4 text-white rounded-4 shadow-lg" style="background: linear-gradient(135deg, #f12711, #f5af19);">
+            <div class="d-flex align-items-center justify-content-between flex-wrap">
+                <div class="me-3">
+                    <i class="bi bi-fire fs-1"></i>
+                </div>
+                <div class="text-center flex-grow-1 my-2">
+                    <h3 class="fw-bold mb-1">🔥 EVERY FRIDAY FLASH SALE! 🔥</h3>
+                    <p class="lead mb-0">Get 45% off on everything! Don't miss out.</p>
+                </div>
+                <div class="ms-3">
+                    <span class="badge bg-light text-dark fs-4 p-3 rounded-pill">45% OFF</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Trust Badges (now with cards, shadows, and equal height) -->
+<div class="row text-center mb-5 g-4">
+    <div class="col-md-4">
+        <div class="badge-card p-4 h-100 bg-white border-0 shadow-sm rounded-4">
+            <i class="bi bi-truck" style="font-size: 2rem; color: #667eea;"></i>
+            <h5 class="fw-bold mt-3">Nationwide Delivery</h5>
+            <p class="text-muted mb-0">We deliver anywhere in Kenya</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="badge-card p-4 h-100 bg-white border-0 shadow-sm rounded-4">
+            <i class="bi bi-shield-check" style="font-size: 2rem; color: #667eea;"></i>
+            <h5 class="fw-bold mt-3">Quality Guaranteed</h5>
+            <p class="text-muted mb-0">Every item is inspected</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="badge-card p-4 h-100 bg-white border-0 shadow-sm rounded-4">
+            <i class="bi bi-currency-exchange" style="font-size: 2rem; color: #667eea;"></i>
+            <h5 class="fw-bold mt-3">Affordable Prices</h5>
+            <p class="text-muted mb-0">Best deals in town</p>
+        </div>
+    </div>
+</div>
+
+<!-- Products Grid -->
+<h2 id="products" class="display-6 fw-bold mb-4">Latest Arrivals</h2>
+<div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+    {% for product in products %}
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm rounded-4 product-card">
+                <div class="position-relative">
+                    <img src="{{ product.image.url }}" class="card-img-top rounded-top-4" alt="{{ product.title }}" 
+                         style="height: 200px; object-fit: cover;">
+                    {% if flash_sale_active %}
+                        <span class="position-absolute top-0 end-0 m-3 badge bg-warning text-dark rounded-pill px-3 py-2">
+                            FLASH -45%
+                        </span>
+                    {% elif product.discount_percentage > 0 %}
+                        <span class="position-absolute top-0 end-0 m-3 badge bg-success rounded-pill px-3 py-2">
+                            -{{ product.discount_percentage }}%
+                        </span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title fw-semibold">{{ product.title }}</h5>
+                    <p class="card-text text-muted small">{{ product.category.name }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            {% if flash_sale_active %}
+                                <span class="h5 text-danger fw-bold">KSh {{ product.flash_sale_price|floatformat:0|intcomma }}</span>
+                                <span class="text-decoration-line-through text-muted ms-2">KSh {{ product.price|floatformat:0|intcomma }}</span>
+                            {% else %}
+                                {% if product.discount_percentage > 0 %}
+                                    <span class="text-decoration-line-through text-muted me-2">KSh {{ product.price|floatformat:0|intcomma }}</span>
+                                    <span class="h5 text-danger fw-bold">KSh {{ product.discounted_price|floatformat:0|intcomma }}</span>
+                                {% else %}
+                                    <span class="h5 fw-bold">KSh {{ product.price|floatformat:0|intcomma }}</span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 pb-3 pt-0">
+                    <a href="{% url 'product_detail' pk=product.pk slug=product.title|slugify %}" 
+                       class="btn btn-outline-primary w-100 rounded-pill">View Details</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="col">No products yet.</p>
+    {% endfor %}
+</div>
+
+<!-- Pagination (improved with rounded buttons) -->
+{% if is_paginated %}
+    <nav aria-label="Page navigation" class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link rounded-pill mx-1 px-4" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+            {% endif %}
+            {% for i in paginator.page_range %}
+                <li class="page-item {% if page_obj.number == i %}active{% endif %}">
+                    <a class="page-link rounded-pill mx-1" href="?page={{ i }}">{{ i }}</a>
+                </li>
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link rounded-pill mx-1 px-4" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+
+<!-- Hover effects (purely visual, no content change) -->
+<style>
+    .badge-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .badge-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+    .product-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15) !important;
+    }
+</style>
+{% endblock %}
